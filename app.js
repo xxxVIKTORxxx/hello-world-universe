@@ -112,26 +112,40 @@ function toggleAudio() {
 
 function playStaticBurst() {
   if (!isAudioOn || !audioCtx) return;
-  const bufferSize = audioCtx.sampleRate * 0.14;
+
+  const now = audioCtx.currentTime;
+  const duration = 0.42; // Длительность шипения (совпадает с глитчем в углу)
+  const bufferSize = Math.floor(audioCtx.sampleRate * duration);
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
+
+  // Генерируем чистый белый шум без резкого стартового пика
   for (let i = 0; i < bufferSize; i++) {
-    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+    data[i] = Math.random() * 2 - 1;
   }
+
   const noise = audioCtx.createBufferSource();
   noise.buffer = buffer;
 
+  // Широкополосный фильтр со сдвигом частоты (эффект радио/ТВ-перенастройки)
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.frequency.value = 1800;
+  filter.Q.value = 0.75; // Широкая полоса для мягкого «песочного» шипения
+  filter.frequency.setValueAtTime(3400, now);
+  filter.frequency.exponentialRampToValueAtTime(1150, now + duration);
 
+  // Плавная огибающая: убираем удар на старте и делаем мягкое эфирное затухание
   const gain = audioCtx.createGain();
-  gain.gain.value = 0.12;
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.14, now + 0.045);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
   noise.connect(filter);
   filter.connect(gain);
   gain.connect(audioCtx.destination);
-  noise.start();
+
+  noise.start(now);
+  noise.stop(now + duration);
 }
 
 function showSlide(index) {
