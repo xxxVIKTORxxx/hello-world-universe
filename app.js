@@ -70,7 +70,7 @@ function preloadFont(fontName) {
 let audioCtx = null;
 let isAudioOn = false;
 
-function toggleAudio() {
+function startAudio() {
   if (!audioCtx) {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AudioContext();
@@ -88,14 +88,23 @@ function toggleAudio() {
     osc1.start();
     osc2.start();
   }
-  isAudioOn = !isAudioOn;
-  if (isAudioOn) {
+  if (audioCtx.state === 'suspended') {
     audioCtx.resume();
+  }
+  if (audioCtx.state === 'running') {
+    isAudioOn = true;
     audioBtn.textContent = 'SOUND: ON';
     audioBtn.classList.add('active');
+  }
+}
+
+function toggleAudio() {
+  if (!isAudioOn) {
+    startAudio();
     playStaticBurst();
   } else {
     audioCtx.suspend();
+    isAudioOn = false;
     audioBtn.textContent = 'SOUND: OFF';
     audioBtn.classList.remove('active');
   }
@@ -117,7 +126,7 @@ function playStaticBurst() {
   filter.frequency.value = 1800;
 
   const gain = audioCtx.createGain();
-  gain.gain.value = 0.04;
+  gain.gain.value = 0.12;
 
   noise.connect(filter);
   filter.connect(gain);
@@ -260,3 +269,15 @@ fetch('./languages.json')
     phraseEl.textContent = 'ERROR LOADING LANGUAGES.JSON';
     console.error(err);
   });
+
+// Попытка автозапуска при открытии + подхват при первом клике/нажатии клавиши
+window.addEventListener('load', () => {
+  startAudio();
+  const unlock = () => {
+    if (!isAudioOn) startAudio();
+    window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('keydown', unlock);
+  };
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', unlock);
+});
