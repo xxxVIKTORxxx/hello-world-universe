@@ -114,7 +114,7 @@ function playStaticBurst() {
   if (!isAudioOn || !audioCtx) return;
 
   const now = audioCtx.currentTime;
-  const duration = 1.5; // Длительность шипения (совпадает с глитчем в углу)
+  const duration = 3; // Длительность шипения (совпадает с глитчем в углу)
   const bufferSize = Math.floor(audioCtx.sampleRate * duration);
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
