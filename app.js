@@ -79,9 +79,9 @@ function toggleAudio() {
     const gain = audioCtx.createGain();
     osc1.type = 'sine';
     osc2.type = 'triangle';
-    osc1.frequency.value = 55;
-    osc2.frequency.value = 82.41;
-    gain.gain.value = 0.035;
+    osc1.frequency.value = 110;
+    osc2.frequency.value = 164.81;
+    gain.gain.value = 0.09;
     osc1.connect(gain);
     osc2.connect(gain);
     gain.connect(audioCtx.destination);
