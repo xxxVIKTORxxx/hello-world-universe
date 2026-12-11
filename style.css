@@ -1,0 +1,140 @@
+:root {
+  --neon-color: #00f3ff;
+  --bg-color: #030408;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-color);
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  user-select: none;
+}
+
+#starfield {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Текстура старого телевизора (CRT Scanlines + виньетка) */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.32) 50%),
+    radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.75) 100%);
+  background-size: 100% 4px, 100% 100%;
+}
+
+/* 3D-перспектива в стиле Star Wars */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 420px;
+  overflow: hidden;
+}
+
+.crawl-wrapper {
+  width: 90vw;
+  max-width: 1100px;
+  text-align: center;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.phrase-text {
+  font-size: clamp(2.2rem, 6vw, 5.2rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--neon-color);
+  text-shadow:
+    0 0 12px var(--neon-color),
+    0 0 32px color-mix(in srgb, var(--neon-color) 55%, transparent);
+  white-space: pre-wrap;
+  word-break: break-word;
+  transition: color 0.6s ease, text-shadow 0.6s ease;
+}
+
+.phrase-text.is-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(1.3rem, 3.2vw, 2.6rem);
+  font-weight: 700;
+}
+
+/* Название языка в правом нижнем углу с эффектом ТВ-глитча */
+.hud-bottom-right {
+  position: fixed;
+  right: 28px;
+  bottom: 24px;
+  z-index: 15;
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--neon-color);
+  text-shadow: 0 0 8px var(--neon-color);
+  opacity: 0;
+  transition: opacity 0.4s ease, color 0.5s ease;
+}
+
+.hud-bottom-right.visible {
+  opacity: 0.88;
+}
+
+.hud-bottom-right.glitching {
+  animation: tv-glitch 0.38s steps(2, end);
+}
+
+@keyframes tv-glitch {
+  0% { opacity: 1; transform: translate(0, 0) skewX(0deg); filter: blur(0px); }
+  20% { opacity: 0.3; transform: translate(-8px, 2px) skewX(18deg); text-shadow: 4px 0 #ff0055, -4px 0 #00f3ff; }
+  40% { opacity: 0.9; transform: translate(6px, -2px) skewX(-15deg); filter: blur(1.5px); }
+  60% { opacity: 0.2; transform: translate(-4px, 1px) scaleY(1.4); }
+  80% { opacity: 0.85; transform: translate(3px, 0) skewX(6deg); }
+  100% { opacity: 1; transform: translate(0, 0) skewX(0deg); filter: blur(0px); }
+}
+
+.controls {
+  position: fixed;
+  left: 24px;
+  bottom: 22px;
+  z-index: 20;
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  background: rgba(5, 10, 20, 0.65);
+  border: 1px solid rgba(0, 243, 255, 0.35);
+  color: #a8f9ff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  padding: 7px 13px;
+  border-radius: 4px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: all 0.2s ease;
+}
+
+.btn:hover,
+.btn.active {
+  border-color: #00f3ff;
+  background: rgba(0, 243, 255, 0.16);
+  box-shadow: 0 0 12px rgba(0, 243, 255, 0.35);
+  color: #fff;
+}

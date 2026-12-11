@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hello World Universe</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+  <div class="crt-overlay"></div>
+
+  <main class="stage">
+    <div class="crawl-wrapper" id="crawlWrapper">
+      <div class="phrase-text" id="phraseText">INITIALIZING UNIVERSE...</div>
+    </div>
+  </main>
+
+  <div class="hud-bottom-right" id="langHud">(Loading...)</div>
+
+  <div class="controls">
+    <button class="btn" id="warpBtn" title="Ускорить пролёт (Пробел)">WARP ×1</button>
+    <button class="btn" id="nextBtn" title="Следующий язык (→)">NEXT ⏭</button>
+    <button class="btn" id="audioBtn" title="Космический эмбиент и шум ТВ">SOUND: OFF</button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
