@@ -114,7 +114,7 @@ function playStaticBurst() {
   if (!isAudioOn || !audioCtx) return;
 
   const now = audioCtx.currentTime;
-  const duration = 0.42; // Длительность шипения (совпадает с глитчем в углу)
+  const duration = 0.85; // Длительность шипения (совпадает с глитчем в углу)
   const bufferSize = Math.floor(audioCtx.sampleRate * duration);
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -130,15 +130,21 @@ function playStaticBurst() {
   // Широкополосный фильтр со сдвигом частоты (эффект радио/ТВ-перенастройки)
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.Q.value = 0.75; // Широкая полоса для мягкого «песочного» шипения
-  filter.frequency.setValueAtTime(3400, now);
-  filter.frequency.exponentialRampToValueAtTime(1150, now + duration);
+  filter.Q.value = 0.5;
+  filter.frequency.setValueAtTime(1600, now);
+  filter.frequency.exponentialRampToValueAtTime(2800, now + 0.35);
+  filter.frequency.exponentialRampToValueAtTime(1350, now + 0.65);
+  filter.frequency.exponentialRampToValueAtTime(2100, now + duration);
+
 
   // Плавная огибающая: убираем удар на старте и делаем мягкое эфирное затухание
   const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(0.14, now + 0.045);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.09, now + 0.22); // медленный мягкий вдох
+  gain.gain.linearRampToValueAtTime(0.045, now + 0.45); // лёгкий провал волны
+  gain.gain.linearRampToValueAtTime(0.08, now + 0.62); // вторая мягкая волна
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration); // долгое затухание
+
 
   noise.connect(filter);
   filter.connect(gain);
