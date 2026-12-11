@@ -114,7 +114,7 @@ function playStaticBurst() {
   if (!isAudioOn || !audioCtx) return;
 
   const now = audioCtx.currentTime;
-  const duration = 0.85; // Длительность шипения (совпадает с глитчем в углу)
+  const duration = 1.5; // Длительность шипения (совпадает с глитчем в углу)
   const bufferSize = Math.floor(audioCtx.sampleRate * duration);
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -140,9 +140,9 @@ function playStaticBurst() {
   // Плавная огибающая: убираем удар на старте и делаем мягкое эфирное затухание
   const gain = audioCtx.createGain();
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.09, now + 0.22); // медленный мягкий вдох
-  gain.gain.linearRampToValueAtTime(0.045, now + 0.45); // лёгкий провал волны
-  gain.gain.linearRampToValueAtTime(0.08, now + 0.62); // вторая мягкая волна
+  gain.gain.linearRampToValueAtTime(0.06, now + 0.22); // медленный мягкий вдох
+  gain.gain.linearRampToValueAtTime(0.035, now + 0.45); // лёгкий провал волны
+  gain.gain.linearRampToValueAtTime(0.05, now + 0.62); // вторая мягкая волна
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration); // долгое затухание
 
 
