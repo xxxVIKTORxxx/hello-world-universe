@@ -114,7 +114,7 @@ function playStaticBurst() {
   if (!isAudioOn || !audioCtx) return;
 
   const now = audioCtx.currentTime;
-  const duration = 1.0; // Любая длительность: 1.5 – 3.0 сек
+  const duration = 0.5; // Любая длительность: 1.5 – 3.0 сек
   const bufferSize = Math.floor(audioCtx.sampleRate * duration);
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
