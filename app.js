@@ -114,7 +114,7 @@ function playStaticBurst() {
   if (!isAudioOn || !audioCtx) return;
 
   const now = audioCtx.currentTime;
-  const duration = 1.1; // Любая длительность: вся кривая волн растянется ровно под неё
+  const duration = 0.5; // Любая длительность: вся кривая волн растянется ровно под неё
   const bufferSize = Math.floor(audioCtx.sampleRate * duration);
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
