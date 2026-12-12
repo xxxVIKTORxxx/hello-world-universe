@@ -114,12 +114,11 @@ function playStaticBurst() {
   if (!isAudioOn || !audioCtx) return;
 
   const now = audioCtx.currentTime;
-  const duration = 3; // Длительность шипения (совпадает с глитчем в углу)
+  const duration = 2.0; // Любая длительность: 1.5 – 3.0 сек
   const bufferSize = Math.floor(audioCtx.sampleRate * duration);
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
 
-  // Генерируем чистый белый шум без резкого стартового пика
   for (let i = 0; i < bufferSize; i++) {
     data[i] = Math.random() * 2 - 1;
   }
@@ -127,31 +126,44 @@ function playStaticBurst() {
   const noise = audioCtx.createBufferSource();
   noise.buffer = buffer;
 
-  // Широкополосный фильтр со сдвигом частоты (эффект радио/ТВ-перенастройки)
+  // Широкий мягкий фильтр
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.Q.value = 0.5;
-  filter.frequency.setValueAtTime(1600, now);
-  filter.frequency.exponentialRampToValueAtTime(2800, now + 0.35);
-  filter.frequency.exponentialRampToValueAtTime(1350, now + 0.65);
-  filter.frequency.exponentialRampToValueAtTime(2100, now + duration);
+  filter.Q.value = 0.45;
+  filter.frequency.setValueAtTime(1700, now);
 
+  // Общая плавная огибающая (медленный вдох и долгий выдох без вспышек)
+  const masterGain = audioCtx.createGain();
+  masterGain.gain.setValueAtTime(0.0001, now);
+  masterGain.gain.linearRampToValueAtTime(0.065, now + duration * 0.35);
+  masterGain.gain.linearRampToValueAtTime(0.055, now + duration * 0.65);
+  masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-  // Плавная огибающая: убираем удар на старте и делаем мягкое эфирное затухание
-  const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.06, now + 0.22); // медленный мягкий вдох
-  gain.gain.linearRampToValueAtTime(0.035, now + 0.45); // лёгкий провал волны
-  gain.gain.linearRampToValueAtTime(0.05, now + 0.62); // вторая мягкая волна
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration); // долгое затухание
+  // LFO-генератор: синусоидой раскачивает частоту и громкость по всей длине
+  const lfo = audioCtx.createOscillator();
+  lfo.type = 'sine';
+  lfo.frequency.setValueAtTime(2.8, now); // Скорость покачивания (2.8 волны в секунду)
 
+  const lfoFilterDepth = audioCtx.createGain();
+  lfoFilterDepth.gain.value = 650; // Глубина сдвига частоты фильтра (±650 Гц)
+
+  const lfoGainDepth = audioCtx.createGain();
+  lfoGainDepth.gain.value = 0.025; // Глубина пульсации громкости
+
+  lfo.connect(lfoFilterDepth);
+  lfoFilterDepth.connect(filter.frequency);
+
+  lfo.connect(lfoGainDepth);
+  lfoGainDepth.connect(masterGain.gain);
 
   noise.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
+  filter.connect(masterGain);
+  masterGain.connect(audioCtx.destination);
 
   noise.start(now);
+  lfo.start(now);
   noise.stop(now + duration);
+  lfo.stop(now + duration);
 }
 
 function showSlide(index) {
