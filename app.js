@@ -114,7 +114,7 @@ function playStaticBurst() {
   if (!isAudioOn || !audioCtx) return;
 
   const now = audioCtx.currentTime;
-  const duration = 0.5; // Любая длительность: 1.5 – 3.0 сек
+  const duration = 1.1; // Любая длительность: вся кривая волн растянется ровно под неё
   const bufferSize = Math.floor(audioCtx.sampleRate * duration);
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -126,44 +126,43 @@ function playStaticBurst() {
   const noise = audioCtx.createBufferSource();
   noise.buffer = buffer;
 
-  // Широкий мягкий фильтр
   const filter = audioCtx.createBiquadFilter();
   filter.type = 'bandpass';
-  filter.Q.value = 0.45;
-  filter.frequency.setValueAtTime(1700, now);
+  filter.Q.value = 0.55;
 
-  // Общая плавная огибающая (медленный вдох и долгий выдох без вспышек)
   const masterGain = audioCtx.createGain();
-  masterGain.gain.setValueAtTime(0.0001, now);
-  masterGain.gain.linearRampToValueAtTime(0.065, now + duration * 0.35);
-  masterGain.gain.linearRampToValueAtTime(0.055, now + duration * 0.65);
-  masterGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-  // LFO-генератор: синусоидой раскачивает частоту и громкость по всей длине
-  const lfo = audioCtx.createOscillator();
-  lfo.type = 'sine';
-  lfo.frequency.setValueAtTime(4.0, now); // Скорость покачивания (2.8 волны в секунду)
+  // Генерируем уникальные случайные кривые громкости и частоты под текущую duration
+  const steps = 64;
+  const gainCurve = new Float32Array(steps);
+  const freqCurve = new Float32Array(steps);
 
-  const lfoFilterDepth = audioCtx.createGain();
-  lfoFilterDepth.gain.value = 650; // Глубина сдвига частоты фильтра (±650 Гц)
+  const waveCount = 2.2 + Math.random() * 2.8;   // От 2 до 5 волн за длительность
+  const phase = Math.random() * Math.PI * 2;     // Случайная стартовая фаза
+  const baseFreq = 1300 + Math.random() * 900;   // Случайная базовая частота (1300–2200 Гц)
+  const freqSwing = 500 + Math.random() * 700;   // Случайный размах сдвига частоты
 
-  const lfoGainDepth = audioCtx.createGain();
-  lfoGainDepth.gain.value = 0.025; // Глубина пульсации громкости
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1); // Прогресс от 0.0 до 1.0
+    // Общий купол: плавное нарастание в начале и гарантированное затухание в 0 в конце
+    const envelope = Math.sin(Math.PI * t);
+    // Неравномерное волновое колебание эфира
+    const wobble = 0.55 + 0.45 * Math.sin(t * Math.PI * waveCount + phase);
+    gainCurve[i] = 0.085 * envelope * wobble;
 
-  lfo.connect(lfoFilterDepth);
-  lfoFilterDepth.connect(filter.frequency);
+    // Плавный случайный дрейф частоты фильтра
+    freqCurve[i] = baseFreq + freqSwing * Math.cos(t * Math.PI * (waveCount * 0.7) + phase);
+  }
 
-  lfo.connect(lfoGainDepth);
-  lfoGainDepth.connect(masterGain.gain);
+  masterGain.gain.setValueCurveAtTime(gainCurve, now, duration);
+  filter.frequency.setValueCurveAtTime(freqCurve, now, duration);
 
   noise.connect(filter);
   filter.connect(masterGain);
   masterGain.connect(audioCtx.destination);
 
   noise.start(now);
-  lfo.start(now);
   noise.stop(now + duration);
-  lfo.stop(now + duration);
 }
 
 function showSlide(index) {
