@@ -142,7 +142,7 @@ function playStaticBurst() {
   // LFO-генератор: синусоидой раскачивает частоту и громкость по всей длине
   const lfo = audioCtx.createOscillator();
   lfo.type = 'sine';
-  lfo.frequency.setValueAtTime(2.8, now); // Скорость покачивания (2.8 волны в секунду)
+  lfo.frequency.setValueAtTime(4.0, now); // Скорость покачивания (2.8 волны в секунду)
 
   const lfoFilterDepth = audioCtx.createGain();
   lfoFilterDepth.gain.value = 650; // Глубина сдвига частоты фильтра (±650 Гц)
